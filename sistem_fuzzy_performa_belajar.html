@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Penilaian Performa Belajar Mahasiswa</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a28;
+    --border: #2a2a40;
+    --accent: #7c6af7;
+    --accent2: #f7c96a;
+    --accent3: #6af7b8;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --danger: #f76a6a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,106,247,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,106,247,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    margin-bottom: 56px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+
+  h1 span {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    color: var(--accent2);
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 520px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  /* Input group */
+  .input-group {
+    margin-bottom: 28px;
+  }
+
+  .input-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .input-label label {
+    font-size: 12px;
+    color: var(--text);
+    letter-spacing: 0.05em;
+  }
+
+  .value-display {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent2);
+    min-width: 48px;
+    text-align: right;
+  }
+
+  .slider-wrap {
+    position: relative;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 4px rgba(124,106,247,0.2);
+  }
+
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* Fuzzy bars */
+  .fuzzy-vis {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .fuzz-bar {
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .fuzz-bar .fuzz-label { margin-bottom: 6px; }
+
+  .fuzz-fill-wrap {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .fuzz-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Tombol hitung */
+  .btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    margin-top: 8px;
+  }
+
+  .btn:hover {
+    background: #9b8df9;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(124,106,247,0.3);
+  }
+
+  .btn:active { transform: translateY(0); }
+
+  /* Hasil */
+  #hasil {
+    display: none;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .result-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .result-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .result-value {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .result-score {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Membership bars */
+  .membership-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .mem-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .mem-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .mem-name {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .mem-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .mem-track {
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .mem-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Info fuzzy */
+  .info-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 32px;
+    margin-top: 24px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .info-item {
+    border-left: 2px solid var(--border);
+    padding-left: 14px;
+  }
+
+  .info-item-title {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .info-item-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 48px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">Sistem Fuzzy</div>
+    <h1>Penilaian Performa</span><br>Belajar Mahasiswa</h1>
+  </header>
+
+  <!-- Input Card -->
+  <div class="card" style="animation-delay:0.1s">
+    <div class="card-title">Input</div>
+
+    <!-- Nilai Tugas -->
+    <div class="input-group">
+      <div class="input-label">
+        <label>Nilai Tugas (0 – 100)</label>
+        <span class="value-display" id="val-tugas">75</span>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="tugas" min="0" max="100" value="75" oninput="updateSlider('tugas')">
+      </div>
+      <div class="range-labels"><span>0</span><span>50</span><span>100</span></div>
+      <div class="fuzzy-vis" id="fuzz-tugas"></div>
+    </div>
+
+    <!-- Kehadiran -->
+    <div class="input-group">
+      <div class="input-label">
+        <label>Persentase Kehadiran (0 – 100%)</label>
+        <span class="value-display" id="val-hadir">80</span>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="hadir" min="0" max="100" value="80" oninput="updateSlider('hadir')">
+      </div>
+      <div class="range-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+      <div class="fuzzy-vis" id="fuzz-hadir"></div>
+    </div>
+
+    <!-- Nilai UTS -->
+    <div class="input-group">
+      <div class="input-label">
+        <label>Nilai UTS (0 – 100)</label>
+        <span class="value-display" id="val-uts">70</span>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="uts" min="0" max="100" value="70" oninput="updateSlider('uts')">
+      </div>
+      <div class="range-labels"><span>0</span><span>50</span><span>100</span></div>
+      <div class="fuzzy-vis" id="fuzz-uts"></div>
+    </div>
+
+    <button class="btn" onclick="hitung()">⟶ Hitung</button>
+  </div>
+
+  <!-- Hasil -->
+  <div id="hasil">
+    <div class="card" style="animation-delay:0s">
+      <div class="card-title">Hasil</div>
+
+      <div class="result-box" id="result-box">
+        <div class="result-label">Tingkat Performa</div>
+        <div class="result-value" id="result-label">—</div>
+        <div class="result-score" id="result-score">Skor defuzzifikasi: —</div>
+      </div>
+
+      <div class="membership-grid">
+        <div class="mem-item">
+          <div class="mem-header">
+            <span class="mem-name">Rendah</span>
+            <span class="mem-val" id="m-rendah" style="color:#f76a6a">0.00</span>
+          </div>
+          <div class="mem-track"><div class="mem-fill" id="mf-rendah" style="background:#f76a6a;width:0%"></div></div>
+        </div>
+        <div class="mem-item">
+          <div class="mem-header">
+            <span class="mem-name">Cukup</span>
+            <span class="mem-val" id="m-cukup" style="color:#f7c96a">0.00</span>
+          </div>
+          <div class="mem-track"><div class="mem-fill" id="mf-cukup" style="background:#f7c96a;width:0%"></div></div>
+        </div>
+        <div class="mem-item">
+          <div class="mem-header">
+            <span class="mem-name">Baik</span>
+            <span class="mem-val" id="m-baik" style="color:#6ab8f7">0.00</span>
+          </div>
+          <div class="mem-track"><div class="mem-fill" id="mf-baik" style="background:#6ab8f7;width:0%"></div></div>
+        </div>
+        <div class="mem-item">
+          <div class="mem-header">
+            <span class="mem-name">Sangat Baik</span>
+            <span class="mem-val" id="m-sangat" style="color:#6af7b8">0.00</span>
+          </div>
+          <div class="mem-track"><div class="mem-fill" id="mf-sangat" style="background:#6af7b8;width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+<script>
+
+// Fungsi Keanggotaan
+
+function triangle(x, a, b, c) {
+  if (x <= a || x >= c) return 0;
+  if (x === b) return 1;
+  if (x < b) return (x - a) / (b - a);
+  return (c - x) / (c - b);
+}
+
+function trapezoid(x, a, b, c, d) {
+  if (x <= a || x >= d) return 0;
+  if (x >= b && x <= c) return 1;
+  if (x < b) return (x - a) / (b - a);
+  return (d - x) / (d - c);
+}
+
+// Fuzzifikasi variabel input
+
+// TUGAS: Rendah [0,0,40,60], Sedang [40,60,75], Tinggi [60,80,100,100]
+function fuzzTugas(x) {
+  return {
+    rendah: trapezoid(x, 0, 0, 40, 60),
+    sedang: triangle(x, 40, 60, 80),
+    tinggi: trapezoid(x, 60, 80, 100, 100)
+  };
+}
+
+// HADIR: Rendah [0,0,50,70], Sedang [50,70,85], Tinggi [70,85,100,100]
+function fuzzHadir(x) {
+  return {
+    rendah: trapezoid(x, 0, 0, 50, 70),
+    sedang: triangle(x, 50, 70, 90),
+    tinggi: trapezoid(x, 70, 85, 100, 100)
+  };
+}
+
+// UTS: Rendah [0,0,45,60], Sedang [45,60,75], Tinggi [60,75,100,100]
+function fuzzUTS(x) {
+  return {
+    rendah: trapezoid(x, 0, 0, 45, 60),
+    sedang: triangle(x, 45, 60, 78),
+    tinggi: trapezoid(x, 60, 78, 100, 100)
+  };
+}
+
+// Aturan Fuzzy (Rules Mamdani)
+// min(antecedent) → output label
+function inferensi(ft, fh, fu) {
+  const rules = [
+    // Tugas Rendah
+    { w: Math.min(ft.rendah, fh.rendah, fu.rendah), out: 'rendah' },
+    { w: Math.min(ft.rendah, fh.rendah, fu.sedang), out: 'rendah' },
+    { w: Math.min(ft.rendah, fh.rendah, fu.tinggi), out: 'cukup' },
+    { w: Math.min(ft.rendah, fh.sedang, fu.rendah), out: 'rendah' },
+    { w: Math.min(ft.rendah, fh.sedang, fu.sedang), out: 'cukup' },
+    { w: Math.min(ft.rendah, fh.sedang, fu.tinggi), out: 'cukup' },
+    { w: Math.min(ft.rendah, fh.tinggi, fu.rendah), out: 'cukup' },
+    { w: Math.min(ft.rendah, fh.tinggi, fu.sedang), out: 'cukup' },
+    { w: Math.min(ft.rendah, fh.tinggi, fu.tinggi), out: 'baik' },
+    // Tugas Sedang
+    { w: Math.min(ft.sedang, fh.rendah, fu.rendah), out: 'rendah' },
+    { w: Math.min(ft.sedang, fh.rendah, fu.sedang), out: 'cukup' },
+    { w: Math.min(ft.sedang, fh.rendah, fu.tinggi), out: 'cukup' },
+    { w: Math.min(ft.sedang, fh.sedang, fu.rendah), out: 'cukup' },
+    { w: Math.min(ft.sedang, fh.sedang, fu.sedang), out: 'baik' },
+    { w: Math.min(ft.sedang, fh.sedang, fu.tinggi), out: 'baik' },
+    { w: Math.min(ft.sedang, fh.tinggi, fu.rendah), out: 'cukup' },
+    { w: Math.min(ft.sedang, fh.tinggi, fu.sedang), out: 'baik' },
+    { w: Math.min(ft.sedang, fh.tinggi, fu.tinggi), out: 'sangat_baik' },
+    // Tugas Tinggi
+    { w: Math.min(ft.tinggi, fh.rendah, fu.rendah), out: 'cukup' },
+    { w: Math.min(ft.tinggi, fh.rendah, fu.sedang), out: 'cukup' },
+    { w: Math.min(ft.tinggi, fh.rendah, fu.tinggi), out: 'baik' },
+    { w: Math.min(ft.tinggi, fh.sedang, fu.rendah), out: 'cukup' },
+    { w: Math.min(ft.tinggi, fh.sedang, fu.sedang), out: 'baik' },
+    { w: Math.min(ft.tinggi, fh.sedang, fu.tinggi), out: 'sangat_baik' },
+    { w: Math.min(ft.tinggi, fh.tinggi, fu.rendah), out: 'baik' },
+    { w: Math.min(ft.tinggi, fh.tinggi, fu.sedang), out: 'sangat_baik' },
+    { w: Math.min(ft.tinggi, fh.tinggi, fu.tinggi), out: 'sangat_baik' },
+  ];
+
+  // Agregasi: max per kategori
+  const agg = { rendah: 0, cukup: 0, baik: 0, sangat_baik: 0 };
+  for (const r of rules) {
+    if (r.w > agg[r.out]) agg[r.out] = r.w;
+  }
+  return agg;
+}
+
+// Defuzzifikasi
+// Output MF: Rendah[0,25], Cukup[25,50], Baik[50,75], SangatBaik[75,100]
+function defuzzifikasi(agg) {
+  let num = 0, den = 0;
+  const step = 0.5;
+  for (let x = 0; x <= 100; x += step) {
+    const mu = Math.max(
+      Math.min(agg.rendah,    trapezoid(x, 0,  0,  20, 30)),
+      Math.min(agg.cukup,     triangle(x,  20, 37, 55)),
+      Math.min(agg.baik,      triangle(x,  45, 62, 78)),
+      Math.min(agg.sangat_baik, trapezoid(x, 68, 80, 100, 100))
+    );
+    num += x * mu;
+    den += mu;
+  }
+  return den === 0 ? 0 : num / den;
+}
+
+// Update slider UI + fuzzy mini-bars
+const sliderCfg = {
+  tugas: { fn: fuzzTugas,  id: 'fuzz-tugas' },
+  hadir: { fn: fuzzHadir,  id: 'fuzz-hadir' },
+  uts:   { fn: fuzzUTS,    id: 'fuzz-uts'   }
+};
+
+function updateSlider(id) {
+  const val = parseFloat(document.getElementById(id).value);
+  document.getElementById('val-' + id).textContent = val;
+  const cfg = sliderCfg[id];
+  const fuzz = cfg.fn(val);
+  const colors = { rendah: '#f76a6a', sedang: '#f7c96a', tinggi: '#6af7b8' };
+  const container = document.getElementById(cfg.id);
+  container.innerHTML = Object.entries(fuzz).map(([k, v]) => `
+    <div class="fuzz-bar">
+      <div class="fuzz-label">${k.charAt(0).toUpperCase() + k.slice(1)}</div>
+      <div class="fuzz-fill-wrap">
+        <div class="fuzz-fill" style="width:${(v*100).toFixed(1)}%;background:${colors[k]}"></div>
+      </div>
+      <div style="font-size:9px;color:var(--muted);margin-top:3px">${(v).toFixed(3)}</div>
+    </div>
+  `).join('');
+}
+
+// Hitung utama
+function hitung() {
+  const tugas = parseFloat(document.getElementById('tugas').value);
+  const hadir = parseFloat(document.getElementById('hadir').value);
+  const uts   = parseFloat(document.getElementById('uts').value);
+
+  const ft = fuzzTugas(tugas);
+  const fh = fuzzHadir(hadir);
+  const fu = fuzzUTS(uts);
+
+  const agg = inferensi(ft, fh, fu);
+  const skor = defuzzifikasi(agg);
+
+  // Label & warna
+  let label, color, accent;
+  if (skor < 30)      { label = 'Rendah';     color = '#f76a6a'; accent = '#f76a6a33'; }
+  else if (skor < 55) { label = 'Cukup';      color = '#f7c96a'; accent = '#f7c96a33'; }
+  else if (skor < 75) { label = 'Baik';       color = '#6ab8f7'; accent = '#6ab8f733'; }
+  else                { label = 'Sangat Baik'; color = '#6af7b8'; accent = '#6af7b833'; }
+
+  // Tampilkan hasil
+  document.getElementById('hasil').style.display = 'block';
+  document.getElementById('hasil').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  const rb = document.getElementById('result-box');
+  rb.style.background = accent;
+  rb.style.borderColor = color + '66';
+  rb.querySelector('.result-label').style.color = color;
+  rb.style.setProperty('--line', color);
+  rb.querySelector('::before'); // trigger repaint
+
+  // Teks hasil
+  document.getElementById('result-label').textContent = label;
+  document.getElementById('result-label').style.color = color;
+  document.getElementById('result-score').textContent = `Skor defuzzifikasi: ${skor.toFixed(2)} / 100`;
+
+  // Membership output
+  const mems = [
+    { id: 'rendah', val: agg.rendah, color: '#f76a6a' },
+    { id: 'cukup',  val: agg.cukup,  color: '#f7c96a' },
+    { id: 'baik',   val: agg.baik,   color: '#6ab8f7' },
+    { id: 'sangat', val: agg.sangat_baik, color: '#6af7b8' },
+  ];
+  for (const m of mems) {
+    document.getElementById('m-' + m.id).textContent = m.val.toFixed(3);
+    document.getElementById('mf-' + m.id).style.width = (m.val * 100).toFixed(1) + '%';
+  }
+}
+
+// Init slider rendering
+['tugas','hadir','uts'].forEach(updateSlider);
+</script>
+</body>
+</html>
